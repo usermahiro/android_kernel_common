@@ -21,6 +21,7 @@
 #include <linux/string.h>
 #include <linux/of.h>
 #include <linux/suspend.h>
+#include <linux/sysfs.h>
 
 #include <trace/hooks/thermal.h>
 
@@ -932,6 +933,57 @@ static void thermal_release(struct device *dev)
 }
 
 static struct class *thermal_class;
+
+/* MIUI userspace on MT6789 expects the board NTC at this legacy path. */
+static ssize_t board_sensor_temp_show(struct device *dev,
+				     struct device_attribute *attr, char *buf)
+{
+	struct thermal_zone_device *tz, *board = NULL;
+	int temperature, ret = -ENODEV;
+
+	/* Keep the zone alive across the read, including vendor module removal. */
+	mutex_lock(&thermal_list_lock);
+	list_for_each_entry(tz, &thermal_tz_list, node) {
+		if (strcasecmp(tz->type, "ap_ntc"))
+			continue;
+		if (board) {
+			ret = -EEXIST;
+			goto unlock;
+		}
+		board = tz;
+	}
+	if (board)
+		ret = thermal_zone_get_temp(board, &temperature);
+unlock:
+	mutex_unlock(&thermal_list_lock);
+
+	if (ret)
+		return ret;
+
+	/* Both the thermal framework and MIUI use millidegrees Celsius. */
+	return sysfs_emit(buf, "%d\n", temperature);
+}
+static DEVICE_ATTR_RO(board_sensor_temp);
+
+static struct attribute *thermal_message_attrs[] = {
+	&dev_attr_board_sensor_temp.attr,
+	NULL,
+};
+ATTRIBUTE_GROUPS(thermal_message);
+
+static void __init thermal_message_init(void)
+{
+	struct device *dev;
+
+	if (!of_machine_is_compatible("mediatek,MT6789"))
+		return;
+
+	dev = device_create_with_groups(thermal_class, NULL, MKDEV(0, 0), NULL,
+					thermal_message_groups, "thermal_message");
+	if (IS_ERR(dev))
+		pr_warn("Failed to create MIUI board temperature interface: %ld\n",
+			PTR_ERR(dev));
+}
 
 static inline
 void print_bind_err_msg(struct thermal_zone_device *tz,
@@ -1850,6 +1902,8 @@ static int __init thermal_init(void)
 	if (result)
 		pr_warn("Thermal: Can not register suspend notifier, return %d\n",
 			result);
+
+	thermal_message_init();
 
 	return 0;
 

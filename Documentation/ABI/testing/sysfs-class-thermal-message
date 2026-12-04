@@ -1,0 +1,14 @@
+What:		/sys/class/thermal/thermal_message/board_sensor_temp
+Date:		December 2026
+Contact:	Local MT6789 kernel maintainers
+Description:
+		Read-only MIUI compatibility interface on machines with root
+		compatible "mediatek,MT6789". Returns the current temperature
+		of the uniquely named "ap_ntc" thermal zone as a signed decimal
+		integer in millidegrees Celsius followed by a newline.
+
+		The zone is looked up on each read, so registration after boot
+		and zone removal are supported. Reads fail with ENODEV if the
+		zone is absent, EEXIST if its name is ambiguous, or the error
+		returned by the sensor if the temperature cannot be read.
+		No substitute temperature is returned on failure.
