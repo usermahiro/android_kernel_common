@@ -1387,6 +1387,30 @@ config SCHED_AUTOGROUP
 	  desktop applications.  Task group autogeneration is currently based
 	  upon task session.
 
+config SCHED_POC_SELECTOR
+	bool "Piece-Of-Cake fast idle CPU selector"
+	depends on SMP && 64BIT
+	help
+	  Use per-LLC cached bitmaps to find idle CPUs on systems with
+	  symmetric CPU capacity. Asymmetric capacity systems and sched_ext
+	  retain the existing scheduler selection. Requires at most 64 CPU
+	  IDs in each eligible LLC's range.
+
+	  This GKI integration uses private domain allocations and preserves
+	  task, runqueue and shared-domain layouts. It excludes the upstream
+	  per-task learned WF_SYNC handoff optimization.
+
+	  If unsure, say N.
+
+config SCHED_POC_SELECTOR_KUNIT_TEST
+	bool "POC selector bitmap tests" if !KUNIT_ALL_TESTS
+	depends on KUNIT=y && SCHED_POC_SELECTOR
+	default KUNIT_ALL_TESTS
+	help
+	  Test affinity windows, bit selection, round-robin candidates and
+	  packed cluster priority using private data, without changing live
+	  scheduler state.
+
 config RT_SOFTIRQ_AWARE_SCHED
 	bool "Improve RT scheduling during long softirq execution"
 	depends on SMP && !PREEMPT_RT

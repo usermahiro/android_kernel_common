@@ -8155,6 +8155,10 @@ static inline bool asym_fits_cpu(unsigned long util,
 	return true;
 }
 
+#ifdef CONFIG_SCHED_POC_SELECTOR
+#include "poc_selector.c"
+#endif
+
 /*
  * Try and locate an idle core/thread in the LLC cache domain.
  */
@@ -8996,7 +9000,11 @@ select_task_rq_fair(struct task_struct *p, int prev_cpu, int wake_flags)
 		new_cpu = sched_balance_find_dst_cpu(sd, p, cpu, prev_cpu, sd_flag);
 	} else if (wake_flags & WF_TTWU) { /* XXX always ? */
 		/* Fast path */
+#ifdef CONFIG_SCHED_POC_SELECTOR
+		new_cpu = poc_select_wake_cpu(p, prev_cpu, new_cpu);
+#else
 		new_cpu = select_idle_sibling(p, prev_cpu, new_cpu);
+#endif
 	}
 	rcu_read_unlock();
 

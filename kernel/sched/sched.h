@@ -4071,4 +4071,6 @@ static inline bool cpu_busy_with_softirqs(int cpu)
 }
 #endif /* CONFIG_RT_SOFTIRQ_AWARE_SCHED */
 
+#include "poc_selector.h"
+
 #endif /* _KERNEL_SCHED_SCHED_H */
