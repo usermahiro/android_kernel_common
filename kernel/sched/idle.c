@@ -269,6 +269,7 @@ static void do_idle(void)
 
 	__current_set_polling();
 	tick_nohz_idle_enter();
+	set_cpu_idle_state_poc(cpu, true);
 
 	while (!need_resched()) {
 		rmb();
@@ -327,6 +328,8 @@ static void do_idle(void)
 		}
 		arch_cpu_idle_exit();
 	}
+
+	set_cpu_idle_state_poc(cpu, false);
 
 	/*
 	 * Since we fell out of the loop above, we know TIF_NEED_RESCHED must

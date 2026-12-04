@@ -4788,6 +4788,7 @@ repeat_iter:
 	WARN_ON_ONCE(scx_ops_set_enable_state(SCX_OPS_DISABLED) !=
 		     SCX_OPS_DISABLING);
 	trace_android_vh_scx_ops_enable_state(SCX_OPS_DISABLED);
+	poc_notify_scx(false);
 done:
 	scx_ops_bypass(false);
 }
@@ -5468,6 +5469,8 @@ repeat_iter:
 
 	if (!(ops->flags & SCX_OPS_SWITCH_PARTIAL))
 		static_branch_enable(&__scx_switched_all);
+
+	poc_notify_scx(true);
 
 	pr_info("sched_ext: BPF scheduler \"%s\" enabled%s\n",
 		scx_ops.name, scx_switched_all() ? "" : " (partial)");
