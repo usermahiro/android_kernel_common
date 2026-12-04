@@ -79,6 +79,7 @@ Subsystem-specific APIs
 
    80211/index
    acpi/index
+   android-millet
    backlight/lp855x-driver.rst
    clk
    console

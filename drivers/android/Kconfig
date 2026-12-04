@@ -89,6 +89,25 @@ config ANDROID_DEBUG_KINFO
 	   - UTS_RELEASE
 	   - BUILD_INFO(ro.build.fingerprint)
 
+config ANDROID_MILLET
+	bool "MIUI Millet event compatibility"
+	depends on ARM64 && ANDROID_BINDER_IPC && ANDROID_VENDOR_HOOKS
+	depends on CGROUP_FREEZER && NETFILTER && INET && IPV6 && PROC_FS
+	help
+	  Provide the legacy MIUI raw-netlink protocol on protocol 31, with
+	  Binder, signal and incoming TCP notifications used by Greeze.
+	  Uses existing C Binder vendor hooks without changing kernel structure
+	  layouts, exported symbols or OEM data. No processes are frozen here.
+	  Enable only for a ROM using the matching 64-bit Millet wire ABI.
+
+config ANDROID_MILLET_KUNIT_TEST
+	bool "Millet protocol and policy tests" if !KUNIT_ALL_TESTS
+	depends on KUNIT=y && ANDROID_MILLET
+	default KUNIT_ALL_TESTS
+	help
+	  Exercise malformed-message validation and packet notification state.
+	  Tests use private state and do not register live Millet monitor ports.
+
 config ANDROID_KABI_RESERVE
 	bool "Android KABI reserve padding"
 	default y
